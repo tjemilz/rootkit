@@ -36,3 +36,15 @@ ROOTKIT_PWD=password123 HIDE_ME_PID=5000 LD_PRELOAD=./hook.so ls /proc
 - ✅ Password protection to prevent accidental activation
 - ✅ Environment variable cleanup for stealth
 - ✅ Intercepts `readdir` to filter `/proc` entries
+
+### Documentation ###
+
+In-depth documentation of every technique, step, and detection method lives in
+[`docs/`](docs/README.md):
+
+- [Architecture](docs/01-architecture.md)
+- [Level 1 — Userland (`LD_PRELOAD`)](docs/02-niveau1-userland-ld-preload.md)
+- [Level 2 — Kernel hook via ftrace](docs/03-niveau2-kernel-ftrace.md)
+- [Isolated test environment (VM)](docs/04-environnement-de-test-vm.md)
+- [Roadmap — Levels 3 & 4](docs/05-roadmap-niveaux-3-4.md)
+- [Theory & defensive detection](docs/06-theorie-et-detection.md)
