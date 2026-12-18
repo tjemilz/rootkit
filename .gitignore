@@ -24,3 +24,6 @@ vm/seed.iso
 vm/id_vm
 vm/id_vm.pub
 vm/cloud-init/user-data
+
+# Outillage Claude Code (local, non versionné)
+CLAUDE.md
