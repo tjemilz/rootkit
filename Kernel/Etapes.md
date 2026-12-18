@@ -5,7 +5,7 @@
 | Niveau | Technique | Complexité | État |
 |--------|-----------|------------|------|
 | **1** | Userland Hooking (LD_PRELOAD) | ⭐ | ✅ Complété |
-| **2** | Kernel Module (LKM) simple | ⭐⭐ | 🔄 En cours |
+| **2** | Kernel Module (LKM) — hook `getdents64` via ftrace | ⭐⭐ | ✅ Complété |
 | **3** | DKOM (Direct Kernel Object Manipulation) | ⭐⭐⭐ | 🔲 À faire |
 | **4** | eBPF Interception | ⭐⭐⭐⭐ | 🔲 À faire |
 
@@ -96,17 +96,30 @@
 - [ ] Modifier le buffer pour "sauter" ces entrées
 - [ ] Ajuster la valeur de retour (taille du buffer)
 
-### Étape 2.5 : Configuration dynamique du PID
-- [ ] Option A : Paramètre de module (`module_param`)
+### Étape 2.5 : Configuration dynamique du PID ✅
+- [x] **Option A retenue : paramètre de module (`module_param`)**
+  - `insmod level2.ko hidden_pid=1234`
+  - Modifiable à chaud : `echo -n 1234 > /sys/module/level2/parameters/hidden_pid`
 - [ ] Option B : Fichier dans `/proc` (procfs)
 - [ ] Option C : Variable globale modifiable
 
-### Étape 2.6 : Tests et validation
-- [ ] Tester avec `ls /proc`
-- [ ] Vérifier que le PID cible est invisible
-- [ ] Tester avec `ps aux`
-- [ ] Vérifier l'absence de kernel panic
-- [ ] Valider le déchargement propre du module
+### Étape 2.6 : Tests et validation ✅
+- [x] Tester avec `ls /proc` → PID cible invisible
+- [x] Tester avec `ps` → PID cible invisible
+- [x] Pas de kernel panic
+- [x] Déchargement propre (le PID réapparaît après `rmmod`)
+- Validé en VM isolée via `vm/test.sh` (noyau 6.12.122).
+
+### ⚠️ Pivot technique : sys_call_table → ftrace
+Le hook par écrasement de `sys_call_table` **ne fonctionne plus depuis le noyau 6.9** :
+le dispatch des syscalls x86-64 passe désormais par un `switch` généré à la compilation
+(`x64_sys_call()`), et non plus par l'indexation de `sys_call_table`. L'écriture dans la
+table « prend » (vérifié : `entry == hooked`) mais n'est jamais lue → hook inopérant.
+
+`level2.c` a donc été réécrit pour hooker **`__x64_sys_getdents64` via ftrace**
+(réécriture de RIP à l'entrée de la fonction), technique fonctionnelle sur les noyaux récents.
+L'ancienne approche CR0/sys_call_table (étapes 2.2.2 à 2.2.4) reste documentée ci-dessus
+à titre historique / pédagogique.
 
 ---
 

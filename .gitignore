@@ -1,0 +1,26 @@
+# Artefacts de build noyau (Kernel/)
+*.o
+*.ko
+*.mod
+*.mod.c
+*.mod.o
+*.cmd
+.tmp_versions/
+modules.order
+Module.symvers
+*.symvers
+
+# Artefacts de build userland (Userland/)
+*.so
+/Userland/main
+
+# Divers
+*.a
+*.out
+
+# Artefacts VM de test (vm/) : on versionne les scripts, pas les gros binaires ni les clés
+vm/*.qcow2
+vm/seed.iso
+vm/id_vm
+vm/id_vm.pub
+vm/cloud-init/user-data

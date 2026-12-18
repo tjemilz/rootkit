@@ -1,0 +1,27 @@
+#cloud-config
+# Template cloud-init : __SSHKEY__ est remplacé par setup.sh avec la clé publique générée.
+
+hostname: rootkit-lab
+
+users:
+  - name: dev
+    groups: [sudo]
+    sudo: ["ALL=(ALL) NOPASSWD:ALL"]
+    shell: /bin/bash
+    lock_passwd: false
+    # mot de passe "dev" (login console de secours si le SSH échoue)
+    plain_text_passwd: dev
+    ssh_authorized_keys:
+      - __SSHKEY__
+
+ssh_pwauth: true
+
+# Paquets pour compiler et charger un module noyau.
+# NB : l'image cloud tourne sous la saveur -cloud-amd64, d'où le paquet headers dédié.
+package_update: true
+packages:
+  - build-essential
+  - linux-headers-cloud-amd64
+
+runcmd:
+  - [ sh, -c, "echo 'VM rootkit-lab prete. Copier les sources via vm/test.sh (scp)' > /etc/motd" ]
